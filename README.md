@@ -21,5 +21,4 @@
 
 ## Структура
 
-- `index.html` – прототип (HTML, CSS и JavaScript в одном файле);
-- `screens/` – скриншоты основных экранов.
+- `index.html` – прототип (HTML, CSS и JavaScript в одном файле)
