@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TMS — прототип интерфейсов</title>
+<style>
+:root{--bg:#f3f5f8;--panel:#fff;--panel2:#f4f6f8;--line:#d9dee4;--tx:#1d2733;--mut:#6b7785;--acc:#1f6feb;--ok:#1a7f4b;--warn:#c77700;--bad:#c62828;--warnbg:#fff4e0;--badbg:#fdecec}
+[data-theme=dark]{--bg:#0f141b;--panel:#171e28;--panel2:#1e2733;--line:#2a3544;--tx:#e6ebf2;--mut:#8b98a9;--acc:#4c8dff;--ok:#2fb36d;--warn:#e8a33d;--bad:#ef5350;--warnbg:#3a2e16;--badbg:#3a1c1c}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--tx)}
+.app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+.side{background:var(--panel);border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.logo{font-weight:700;font-size:17px;padding:0 8px 4px}
+.co{font-size:12px;color:var(--mut);padding:0 8px 8px}
+.side h6{margin:12px 8px 4px;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.nav{padding:7px 10px;border-radius:6px;color:var(--tx);font-size:13px;cursor:pointer}
+.nav.on{background:var(--acc);color:#fff}
+.av{display:inline-flex;width:30px;height:30px;border-radius:50%;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:600;flex:none}
+.av.s{width:22px;height:22px;font-size:10px}
+.content{padding:18px 22px;min-width:0}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.top h2{margin:0;font-size:20px}.sp{flex:1}
+.btn,.tab{font:inherit;border:1px solid var(--line);background:var(--panel);color:var(--tx);padding:6px 12px;border-radius:8px;cursor:pointer}
+.btn.sm{padding:3px 8px;font-size:12px}
+.tab.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.bad{color:var(--bad);border-color:var(--bad)}
+.btn.okb{color:var(--ok);border-color:var(--ok)}
+.btn:disabled{opacity:.4;cursor:default}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.kpi span{color:var(--mut);font-size:12px}.kpi b{display:block;font-size:24px}
+.drawer{position:fixed;top:0;right:0;height:100vh;width:380px;max-width:100vw;overflow:auto;z-index:15;border-radius:0;box-shadow:-8px 0 24px rgba(0,0,0,.14)}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:start}
+.board{display:flex;gap:10px;overflow-x:auto;padding-bottom:8px}
+.col{flex:1 1 0;min-width:128px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px;min-height:160px}
+.col.full{border-color:var(--warn);background:var(--warnbg)}
+.col.over{border-color:var(--bad);background:var(--badbg)}
+.col h4{margin:0 0 8px;font-size:12px;display:flex;justify-content:space-between;gap:6px}
+.col h4 .cnt{color:var(--mut);white-space:nowrap}.col.full h4 .cnt{color:var(--warn)}.col.over h4 .cnt{color:var(--bad)}
+.card{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--mut);border-radius:8px;padding:8px;margin-bottom:8px;cursor:pointer;font-size:12px}
+.card.high{border-left-color:var(--bad)}.card.mid{border-left-color:var(--warn)}.card.low{border-left-color:var(--ok)}
+.card.sel{outline:2px solid var(--acc)}
+.card.lock{background:var(--badbg)}
+.card .id{font-weight:600;display:flex;justify-content:space-between}
+.card .ft{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.m{color:var(--mut)}.flag{color:var(--bad);font-weight:600}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+.panel h3{margin:0 0 6px}
+.chip{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;background:var(--panel2);border:1px solid var(--line)}
+.chip.ok{color:var(--ok)}.chip.bad{color:var(--bad)}.chip.acc{color:var(--acc)}.chip.warn{color:var(--warn)}
+.route{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:12px}
+.rt{flex:1;height:4px;background:var(--line);border-radius:2px;position:relative}
+.rt i{display:block;height:100%;background:var(--acc);border-radius:2px}
+.rt b{position:absolute;top:-10px;transform:translateX(-50%);font-weight:400;font-size:16px}
+.log{margin:10px 0 0;padding:0;list-style:none;font-size:12px}
+.log li{padding:5px 0;border-top:1px dashed var(--line)}.log span{color:var(--mut);margin-right:6px}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:13px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}th{color:var(--mut);font-weight:500;font-size:12px}
+tr.r{cursor:pointer}tr.r:hover,tr.sel{background:var(--panel2)}
+.step{display:flex;gap:10px;align-items:center;padding:5px 0;color:var(--mut)}
+.dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--line);flex:none}
+.step.done{color:var(--tx)}.step.done .dot{background:var(--ok);border-color:var(--ok)}
+.step.cur{font-weight:600;color:var(--acc)}.step.cur .dot{border-color:var(--acc)}
+.big{width:100%;padding:12px;margin-top:10px;font-size:15px}
+.who{display:flex;align-items:center;gap:10px;margin:8px 0}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.order{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px;background:var(--panel);cursor:pointer}
+.order.sel{outline:2px solid var(--acc)}
+.bar{height:6px;background:var(--line);border-radius:3px;margin:8px 0;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+label{display:block;margin:8px 0 2px;font-size:12px;color:var(--mut)}
+input,select,textarea{width:100%;padding:7px;border:1px solid var(--line);border-radius:8px;font:inherit;background:var(--panel2);color:var(--tx)}
+.err input,.err select,input.err,select.err{border-color:var(--bad);background:var(--badbg)}
+.errt{color:var(--bad);font-size:12px}
+.doc{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-top:1px solid var(--line);gap:8px}
+.phonewrap{display:flex;justify-content:center}
+.phone{width:360px;max-width:100%;border:10px solid #222;border-radius:32px;padding:14px;background:var(--bg)}
+.flat{max-width:560px}
+.note{color:var(--mut);font-size:12px;margin:0 0 10px}
+.acct{position:relative}.avbtn{background:none;border:0;padding:0;cursor:pointer;color:var(--tx)}
+.menu{position:absolute;right:0;top:38px;width:290px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,.15)}
+.menu .mi{display:flex;gap:10px;align-items:center;width:100%;padding:8px;border:0;border-radius:8px;background:none;color:var(--tx);font:inherit;cursor:pointer;text-align:left}
+.menu .mi:hover{background:var(--panel2)}.menu h6{margin:8px 8px 4px;font-size:11px;color:var(--mut);text-transform:uppercase}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:30}
+.modal .panel{width:400px;max-width:92vw}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.login .panel{width:420px;max-width:100%}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:40;padding:12px 16px;border-radius:10px;background:var(--panel);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.18);max-width:560px;display:flex;gap:12px;align-items:flex-start}
+.toast.bad{border-color:var(--bad)}.toast.warn{border-color:var(--warn)}.toast.ok{border-color:var(--ok)}
+.toast b{display:block}
+.srow{display:grid;grid-template-columns:28px minmax(0,1fr) 110px 120px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.srow .n{color:var(--mut);text-align:center}
+.hbar{height:10px;background:var(--acc);border-radius:3px}
+.hbar.bad{background:var(--bad)}
+.co-chip{font-size:12px;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:3px 10px}
+[hidden]{display:none!important}
+@media(max-width:900px){
+ .app{grid-template-columns:1fr}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center}
+ .side h6,.co{display:none}.wrap,.grid2{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.content{padding:12px}}
+</style>
+</head>
+<body>
+<div class="app" id="shell">
+ <aside class="side" id="side"></aside>
+ <section class="content" id="app"></section>
+</div>
+<div id="login" class="login" hidden></div>
+<div id="modal" hidden></div>
+<div id="toast" hidden></div>
+<script>
+/* ===== Настройки процесса компании (то, что меняет администратор) ===== */
+const COMPANY='ООО «ТрансЛайн»';
+const S_=(n,w)=>({n,wip:w??null});
+let CFG={
+ auto_intl:{label:'🚚 Авто · международные',mode:'auto',on:true,st:[S_('Запланировано'),S_('Погрузка',3),S_('В пути по стране'),S_('Граница',3),S_('Таможня',2),S_('В пути за границей'),S_('Разгрузка',3),S_('Доставлено')],rules:[{to:'Граница',doc:'CMR'}]},
+ auto_dom:{label:'🚚 Авто · внутренние',mode:'auto',on:true,st:[S_('Запланировано'),S_('Погрузка',3),S_('В пути'),S_('Разгрузка',3),S_('Доставлено')],rules:[]},
+ rail:{label:'🚆 Ж/д',mode:'rail',on:true,st:[S_('Оформление'),S_('Погрузка в вагон',2),S_('В пути'),S_('Прибыл на станцию'),S_('Выгрузка',2),S_('Передан получателю')],rules:[{to:'В пути',doc:'СМГС'}]},
+ air:{label:'✈️ Авиа',mode:'air',on:true,st:[S_('Приём груза'),S_('Оформление документов',2),S_('Склад аэропорта'),S_('В воздухе'),S_('Прибыл'),S_('Таможня',2),S_('Выдан')],rules:[]},
+ sea:{label:'🚢 Море',mode:'sea',on:true,st:[S_('Приём груза'),S_('Доставка в порт'),S_('Портовая обработка',2),S_('В море'),S_('Прибыл в порт'),S_('Таможня',2),S_('Выдан')],rules:[]}
+};
+const DOCS=['CMR','ТТН','СМГС','Инвойс'];
+const ICON={auto:'🚚',rail:'🚆',air:'✈️',sea:'🚢'};
+const DRIVERS=[['Иванов А.','MAN 3412'],['Петров С.','Volvo FH'],['Сидоров И.','MAN TGL'],['Козлов Д.','Scania R'],['Новик Р.','DAF XF'],['Орлов К.','Iveco S-Way'],['Лис В.','Renault T','maint']];
+const CARRIERS=[['«ЖелДорЭкспедиция»','Ж/д','+375 17 000-00-01'],['«АэроКарго Партнёр»','Авиа','+375 17 000-00-02'],['«МорЛайн Логистик»','Море','+375 17 000-00-03'],['«ВестТранс»','Авто','+375 152 00-00-04']];
+let CLIENTS=[['ООО «Белторг»','Ольга Б.','+375 29 000-00-11'],['ЗАО «Агромир»','Павел Р.','+375 29 000-00-12'],['ИП Ковалёв','Андрей К.','+375 33 000-00-13'],['ООО «ТрейдПро»','Ирина Н.','+375 44 000-00-14']];
+const ME={mgr:'Анна В.',disp:'Мария К.',drv:'Иванов А.',admin:'Олег П.',head:'Елена С.'};
+const ROLES={
+ mgr:[ME.mgr,'Менеджер',[['Заявки','reqs'],['Заказы','orders'],['Клиенты','clients']]],
+ disp:[ME.disp,'Диспетчер',[['Перевозки','board'],['Ресурсы','res']]],
+ drv:[ME.drv,'Водитель',[['Мои задания','trip']]],
+ admin:[ME.admin,'Администратор компании',[['Настройки процесса','settings'],['Сотрудники и роли','staff']]],
+ head:[ME.head,'Руководитель',[['Аналитика','an'],['Предложения','imp']]]};
+const STAFF=[['Анна В.',['Менеджер']],['Мария К.',['Диспетчер','Менеджер']],['Иванов А.',['Водитель']],['Петров С.',['Водитель']],['Олег П.',['Администратор компании']],['Елена С.',['Руководитель','Аналитик']]];
+
+/* ===== Демо-данные ===== */
+const MIN=60000, NOW=Date.now();
+const ago=m=>NOW-m*MIN;
+const T0=m=>{const d=new Date(ago(m));return d.toTimeString().slice(0,5)};
+let trips=[
+ {id:'T-1041',k:'auto_intl',client:'ООО «Белторг»',from:'Гродно',to:'Варшава',cargo:'Стройматериалы, 20 т',driver:'Иванов А.',veh:'MAN 3412',prio:'high',st:'В пути по стране',at:ago(95),docs:['ТТН','CMR'],blocked:false,due:'29.11',log:[[T0(300),'Менеджер сформировал заказ'],[T0(240),'Диспетчер назначил ТС и водителя: Иванов А., MAN 3412'],[T0(95),'Водитель подтвердил: В пути по стране']]},
+ {id:'T-1042',k:'auto_intl',client:'ЗАО «Агромир»',from:'Брест',to:'Берлин',cargo:'Упаковка, 12 т',driver:'Петров С.',veh:'Volvo FH',prio:'mid',st:'Таможня',at:ago(440),docs:['ТТН','CMR'],blocked:false,due:'30.11',log:[[T0(600),'Прибыл на пограничный пункт'],[T0(440),'Началось таможенное оформление']]},
+ {id:'T-1047',k:'auto_intl',client:'ЗАО «Агромир»',from:'Брест',to:'Познань',cargo:'Удобрения, 20 т',driver:'Новик Р.',veh:'DAF XF',prio:'mid',st:'Таможня',at:ago(185),docs:['ТТН','CMR'],blocked:false,due:'29.11',log:[[T0(185),'Водитель подтвердил: Таможня']]},
+ {id:'T-1045',k:'auto_intl',client:'ООО «ТрейдПро»',from:'Гродно',to:'Каунас',cargo:'Мебель, 8 т',driver:'Козлов Д.',veh:'Scania R',prio:'mid',st:'В пути по стране',at:ago(40),docs:['ТТН'],blocked:false,due:'28.11',log:[[T0(130),'Диспетчер назначил ТС и водителя: Козлов Д., Scania R'],[T0(40),'Водитель подтвердил: В пути по стране']]},
+ {id:'T-1046',k:'auto_intl',client:'ООО «Белторг»',from:'Минск',to:'Вильнюс',cargo:'Текстиль, 6 т',driver:'—',veh:'—',prio:'low',st:'Запланировано',at:ago(30),docs:[],blocked:false,due:'01.12',log:[[T0(30),'Менеджер сформировал заказ']]},
+ {id:'T-1050',k:'auto_dom',client:'ООО «Белторг»',from:'Гродно',to:'Минск',cargo:'Оборудование, 5 т',driver:'Сидоров И.',veh:'MAN TGL',prio:'mid',st:'В пути',at:ago(70),docs:['ТТН'],blocked:false,due:'27.11',log:[[T0(150),'Водитель подтвердил: Погрузка'],[T0(70),'Водитель подтвердил: В пути']]},
+ {id:'T-1051',k:'auto_dom',client:'ИП Ковалёв',from:'Лида',to:'Гродно',cargo:'Продукты, 3 т',driver:'—',veh:'—',prio:'low',st:'Запланировано',at:ago(25),docs:[],blocked:false,due:'28.11',log:[[T0(25),'Менеджер сформировал заказ']]},
+ {id:'T-2001',k:'rail',client:'ЗАО «Агромир»',from:'Брест (ст.)',to:'Лодзь (ст.)',cargo:'Зерно, 2 вагона',carrier:'«ЖелДорЭкспедиция»',prio:'mid',st:'В пути',at:ago(800),docs:['СМГС'],blocked:false,due:'02.12',log:[[T0(800),'Состав отправлен']]},
+ {id:'T-2002',k:'rail',client:'ООО «ТрейдПро»',from:'Гродно (ст.)',to:'Смоленск (ст.)',cargo:'Пиломатериалы, 1 вагон',carrier:'«ЖелДорЭкспедиция»',prio:'low',st:'Погрузка в вагон',at:ago(200),docs:[],blocked:false,due:'04.12',log:[[T0(200),'Начата погрузка в вагон']]},
+ {id:'T-3001',k:'air',client:'ООО «Белторг»',from:'Минск (MSQ)',to:'Франкфурт (FRA)',cargo:'Электроника, 300 кг',carrier:'«АэроКарго Партнёр»',prio:'high',st:'В воздухе',at:ago(120),docs:['Инвойс'],blocked:false,due:'27.11',log:[[T0(120),'Рейс вылетел']]},
+ {id:'T-4001',k:'sea',client:'ООО «ТрейдПро»',from:'Гданьск',to:'Роттердам',cargo:'Контейнер 40 футов',carrier:'«МорЛайн Логистик»',prio:'low',st:'Портовая обработка',at:ago(900),docs:['Инвойс'],blocked:false,due:'06.12',log:[[T0(900),'Контейнер в порту']]}
+];
+let reqs=[
+ {id:'R-1060',client:'ООО «Белторг»',from:'Гродно',to:'Вильнюс',cargo:'Мебель, 8 т',intl:true,wish:'auto',date:'2026-12-03',status:'new',src:'телефон',time:T0(35)},
+ {id:'R-1061',client:'ЗАО «Агромир»',from:'Минск',to:'Гданьск',cargo:'Зерно, ~24 т',intl:true,wish:'',date:'2026-12-08',status:'info',why:'Нет точного веса груза',src:'e-mail',time:T0(180)},
+ {id:'R-1062',client:'ИП Ковалёв',from:'Лида',to:'Минск',cargo:'Продукты, 4 т',intl:false,wish:'auto',date:'2026-11-30',status:'terms',k:'auto_dom',due:'2026-11-30',cost:'650',src:'сайт',time:T0(240)},
+ {id:'R-1058',client:'ООО «ТрейдПро»',from:'Гродно',to:'Мадрид',cargo:'Станок, 2 т',intl:true,wish:'',date:'2026-11-28',status:'rej',why:'Невозможный срок',src:'телефон',time:T0(1500)}
+];
+let props=[
+ {id:1,author:'Мария К. (диспетчер)',k:'auto_intl',st:'Таможня',text:'Разделить статус «Таможня» на «Ожидание оформления» и «Оформление», чтобы видеть, где именно стоит перевозка.',state:'new',time:T0(60)},
+ {id:2,author:'Иванов А. (водитель)',k:'auto_intl',st:'Погрузка',text:'Не переводить перевозку в «Погрузка», пока склад не подтвердил готовность груза.',state:'new',time:T0(400)},
+ {id:3,author:'Анна В. (менеджер)',k:'auto_dom',st:'Запланировано',text:'Уменьшить WIP-лимит «Погрузка» для внутренних перевозок до 2.',state:'rej',decision:'Сейчас погрузка не является узким местом',time:T0(3000)}
+];
+const DEMO_AVG={'Запланировано':4.5,'Погрузка':2.1,'В пути по стране':6.8,'Граница':5.2,'Таможня':9.4,'В пути за границей':11.0,'Разгрузка':1.8};
+const DEMO_DEV=[['Очередь на границе',7],['Пробка',5],['Поломка ТС',2],['Ожидание документов',4]];
+let notes=[{to:'disp',t:T0(40),txt:'T-1045: водитель подтвердил «В пути по стране»',read:false},{to:'mgr',t:T0(30),txt:'T-1046: перевозка создана, ждёт назначения водителя',read:false},{to:'head',t:T0(60),txt:'Новое предложение по улучшению от Мария К.',read:false}];
+let S={role:'disp',sec:'board',bell:false,dev:null,menu:false,settings:false,login:false,tab:'auto_intl',view:'board',sel:'T-1041',phone:false,rSel:'R-1060',oSel:'T-1041',form:false,stab:'auto_intl',toast:null,prop:false,nextR:1063,errs:[]};
+let theme='light';
+
+/* ===== Вспомогательные ===== */
+const now=()=>new Date().toTimeString().slice(0,5);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const H=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))|0,7);
+const av=(n,c)=>`<span class="av ${c||''}" style="background:hsl(${Math.abs(H(n))%360} 45% 42%)">${n==='—'?'?':esc(n.replace(/[«»"]/g,'').trim().split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase())}</span>`;
+const T=id=>trips.find(x=>x.id===id);
+const sts=k=>CFG[k].st.map(s=>s.n);
+const idx=t=>sts(t.k).indexOf(t.st);
+const isEnd=t=>idx(t)===CFG[t.k].st.length-1;
+const isAuto=t=>CFG[t.k].mode==='auto';
+const busy=d=>trips.some(t=>t.driver===d&&!isEnd(t));
+const vst=d=>d[2]==='maint'?'на обслуживании':busy(d[0])?'занят':'';
+const dur=ms=>{const m=Math.max(0,Math.round(ms/MIN)),h=Math.floor(m/60);return h?`${h} ч ${m%60} мин`:`${m} мин`};
+const inSt=t=>dur(Date.now()-t.at);
+const cnt=(k,n)=>trips.filter(t=>t.k===k&&t.st===n).length;
+const notify=(to,txt)=>notes.unshift({to,t:now(),txt,read:false});
+const set=(k,v)=>{S[k]=v;render()};
+const toast=(kind,title,text)=>{S.toast={kind,title,text};render()};
+
+/* ===== Перевод в другой статус: правила, блокировка, WIP ===== */
+function moveTo(id,target,who){
+ const t=T(id),c=CFG[t.k];who=who||'Диспетчер';
+ if(t.st===target)return;
+ if(t.blocked)return toast('bad','Перевод невозможен','Карточка заблокирована: по перевозке зарегистрировано отклонение. Сначала зафиксируйте решение.');
+ if(isAuto(t)&&t.driver==='—')return toast('bad','Перевод невозможен','Сначала назначьте водителя и транспортное средство.');
+ const rule=c.rules.find(r=>r.to===target&&!t.docs.includes(r.doc));
+ if(rule){t.log.push([now(),`Переход в «${target}» отклонён: нет документа ${rule.doc}`]);return toast('bad','Переход запрещён правилом компании',`Для перевода в статус «${target}» необходимо прикрепить документ ${rule.doc}.`)}
+ const s=c.st.find(x=>x.n===target);let warn='';
+ if(s.wip&&cnt(t.k,target)>=s.wip){warn=`WIP-лимит статуса «${target}» превышен (${cnt(t.k,target)+1} / ${s.wip}).`;t.log.push([now(),'WIP-лимит превышен: '+target])}
+ t.st=target;t.at=Date.now();t.log.push([now(),who+' перевёл в статус: '+target]);
+ if(who==='Водитель')notify('disp',`${t.id}: водитель подтвердил «${target}»`);
+ if(isEnd(t))notify('mgr',`${t.id}: перевозка завершена`);
+ if(warn){S.toast={kind:'warn',title:'Предупреждение',text:warn+' Событие записано в историю.'}}
+ render()
+}
+function next(id,who){const t=T(id),a=sts(t.k),i=idx(t);if(i<a.length-1)moveTo(id,a[i+1],who)}
+function attach(id,doc){const t=T(id);if(!t.docs.includes(doc)){t.docs.push(doc);t.log.push([now(),'Прикреплён документ: '+doc])}render()}
+function assign(id){const v=document.getElementById('as').value;if(!v)return;const d=DRIVERS.find(x=>x[0]===v),t=T(id);t.driver=d[0];t.veh=d[1];t.log.push([now(),'Диспетчер назначил ТС и водителя: '+d[0]+', '+d[1]]);notify('drv','Вам назначена перевозка '+id+': '+t.from+' → '+t.to);toast('ok','Назначено',`${d[0]}, ${d[1]}. Водитель получил уведомление.`)}
+function devApply(id){
+ const t=T(id),r=document.getElementById('dr').value,n=document.getElementById('dn')?document.getElementById('dn').value:'',due=document.getElementById('dd').value;
+ t.blocked=true;t.log.push([now(),'Отклонение: '+r+'. Карточка заблокирована']);
+ if(n){const d=DRIVERS.find(x=>x[0]===n);t.driver=d[0];t.veh=d[1];t.log.push([now(),'Диспетчер переназначил ТС: '+d[0]+', '+d[1]]);notify('drv','Вам назначена перевозка '+id)}
+ if(due){t.due=due.split('-').reverse().slice(0,2).join('.');t.log.push([now(),'Новый плановый срок: '+t.due])}
+ notify('mgr',`${id}: отклонение (${r})${due?', новый срок '+t.due:''}. Сообщите клиенту`);
+ S.dev=null;toast('ok','Отклонение зарегистрировано','Карточка заблокирована, менеджер по заказу уведомлён.')}
+function resolve(id){const t=T(id);t.blocked=false;t.log.push([now(),'Отклонение устранено, блокировка снята']);render()}
+function drvDelay(id){const t=T(id);t.blocked=true;t.log.push([now(),'Водитель сообщил о задержке. Карточка заблокирована']);notify('disp',id+': водитель сообщил о задержке');toast('ok','Сообщение отправлено','Диспетчер получил уведомление о задержке.')}
+
+/* ===== Заявки (менеджер) ===== */
+function saveReq(){
+ const f=document.getElementById('f'),need=['client','from','to','cargo','date'],errs=need.filter(n=>!f[n].value.trim());
+ if(errs.length){S.errs=errs;return render()}
+ const id='R-'+(S.nextR++);
+ reqs.push({id,client:f.client.value,from:f.from.value,to:f.to.value,cargo:f.cargo.value+(f.w.value?', '+f.w.value+' т':''),intl:f.intl.value==='1',wish:f.wish.value,date:f.date.value,status:'new',src:f.src.value,time:now()});
+ S.form=false;S.errs=[];S.rSel=id;toast('ok','Заявка зарегистрирована',id+' добавлена в колонку «Новая».')}
+function setTerms(id){
+ const r=reqs.find(x=>x.id===id),k=document.getElementById('tk').value,due=document.getElementById('td').value,cost=document.getElementById('tc').value,errs=[];
+ if(!k)errs.push('tk');if(!due)errs.push('td');if(!cost)errs.push('tc');
+ if(errs.length){S.errs=errs;return render()}
+ Object.assign(r,{k,due,cost,status:'terms'});S.errs=[];toast('ok','Условия согласованы','Теперь из заявки можно сформировать заказ.')}
+function makeOrder(id){
+ const r=reqs.find(x=>x.id===id),c=CFG[r.k],tid='T-'+id.slice(2);
+ trips.push({id:tid,k:r.k,client:r.client,from:r.from,to:r.to,cargo:r.cargo,driver:'—',veh:'—',carrier:c.mode==='auto'?undefined:'не назначен',prio:'mid',st:c.st[0].n,at:Date.now(),docs:[],blocked:false,due:r.due.split('-').reverse().slice(0,2).join('.'),log:[[now(),'Менеджер сформировал заказ из заявки '+id+'. Стоимость '+r.cost+' BYN']]});
+ r.status='done';notify('disp',tid+': новый заказ, назначьте исполнителя');S.oSel=tid;S.sec='orders';toast('ok','Заказ сформирован',`Перевозка ${tid} появилась на доске «${c.label.replace(/^\S+ /,'')}» у диспетчера.`)}
+function reqInfo(id){const r=reqs.find(x=>x.id===id);r.status='info';r.why=document.getElementById('rw').value;render()}
+function reqReject(id){const r=reqs.find(x=>x.id===id);r.status='rej';r.why=document.getElementById('rw').value;render()}
+
+/* ===== Настройки (администратор) ===== */
+function stEdit(i,f,v){const s=CFG[S.stab].st[i];if(f==='wip'){s.wip=v===''?null:Math.max(1,parseInt(v)||1)}else{const old=s.n;s.n=v;trips.filter(t=>t.k===S.stab&&t.st===old).forEach(t=>t.st=v);CFG[S.stab].rules.forEach(r=>{if(r.to===old)r.to=v})}render()}
+function stMove(i,d){const a=CFG[S.stab].st,j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];render()}
+function stDel(i){const a=CFG[S.stab].st;if(cnt(S.stab,a[i].n))return toast('bad','Нельзя удалить статус',`В статусе «${a[i].n}» есть перевозки. Сначала переведите их в другой статус.`);CFG[S.stab].rules=CFG[S.stab].rules.filter(r=>r.to!==a[i].n);a.splice(i,1);render()}
+function stAdd(){const v=document.getElementById('ns').value.trim();if(!v)return;const a=CFG[S.stab].st;a.splice(a.length-1,0,S_(v));toast('ok','Статус добавлен',`«${v}» появился на доске перед завершающим статусом.`)}
+function ruleAdd(){CFG[S.stab].rules.push({to:document.getElementById('rt').value,doc:document.getElementById('rd').value});render()}
+function ruleDel(i){CFG[S.stab].rules.splice(i,1);render()}
+function modeToggle(k,v){CFG[k].on=v;if(!CFG[S.tab].on)S.tab=Object.keys(CFG).find(x=>CFG[x].on);render()}
+
+/* ===== Предложения ===== */
+function propDecide(id,ok){const p=props.find(x=>x.id===id);p.state=ok?'acc':'rej';p.decision=ok?'Принято. Изменение внесёт администратор в «Настройках процесса»':'Отклонено руководителем';if(ok)notify('admin','Принято предложение: '+p.text.slice(0,50)+'…');render()}
+function propSave(){const tx=document.getElementById('pt').value.trim();if(!tx)return;const [k,st]=document.getElementById('ps').value.split('|');props.unshift({id:Date.now(),author:ROLES[S.role][0]+' ('+ROLES[S.role][1].toLowerCase()+')',k,st,text:tx,state:'new',time:now()});notify('head','Новое предложение по улучшению');S.prop=false;toast('ok','Предложение отправлено','Руководитель рассмотрит его в разделе «Предложения».')}
+
+/* ===== Каркас ===== */
+function side(){return `<div class="logo">📦 TMS</div><div class="co">${COMPANY}</div><h6>Разделы</h6>`+ROLES[S.role][2].map(([n,k])=>`<div class="nav ${k===S.sec?'on':''}" onclick="S.sec='${k}';S.form=false;S.bell=false;S.menu=false;S.toast=null;render()">${n}${k==='reqs'?' ('+reqs.filter(r=>r.status==='new').length+')':''}</div>`).join('')}
+function acct1(){const [n,r]=ROLES[S.role];
+ return `<div class="acct"><button class="avbtn" onclick="if(S.bell)markRead();S.bell=false;set('menu',!S.menu)" title="Аккаунт">${av(n)}</button>${S.menu?`<div class="menu">
+ <div class="who" style="padding:0 8px">${av(n)}<span>${esc(n)}<br><span class="m">${r} · ${COMPANY}</span></span></div>
+ <h6>Демо: войти как</h6>${Object.keys(ROLES).map(k=>`<button class="mi" onclick="switchTo('${k}')">${av(ROLES[k][0],'s')}<span>${esc(ROLES[k][0])} <span class="m">· ${ROLES[k][1]}</span></span>${k===S.role?'<span style="margin-left:auto">✓</span>':''}</button>`).join('')}
+ <h6>Аккаунт</h6><button class="mi" onclick="S.menu=false;set('prop',true)">💡 Предложить улучшение</button><button class="mi" onclick="S.menu=false;set('settings',true)">⚙️ Вид интерфейса</button><button class="mi" onclick="logout()">↩︎ Выйти</button></div>`:''}</div>`}
+function switchTo(k){Object.assign(S,{role:k,sec:ROLES[k][2][0][1],bell:false,dev:null,menu:false,login:false,form:false,toast:null,errs:[]});render()}
+function logout(){S.menu=false;S.login=true;render()}
+function bell(){const mine=notes.filter(n=>n.to===S.role),u=mine.filter(n=>!n.read).length;
+ return `<div class="acct"><button class="avbtn" onclick="toggleBell()" title="Уведомления" style="font-size:20px;position:relative">🔔${u?`<span class="chip bad" style="position:absolute;top:-6px;right:-8px;padding:0 5px;font-size:11px;background:var(--panel)">${u}</span>`:''}</button>${S.bell?`<div class="menu" style="width:340px"><h6>Уведомления</h6>${mine.length?mine.slice(0,8).map(n=>`<div class="doc" style="${n.read?'opacity:.6':'font-weight:600'}"><span>${esc(n.txt)}</span><span class="m">${n.t}</span></div>`).join(''):'<p class="m" style="padding:8px">Пока пусто</p>'}</div>`:''}</div>`}
+function markRead(){notes.filter(n=>n.to===S.role).forEach(n=>n.read=true)}
+function toggleBell(){if(S.bell)markRead();S.bell=!S.bell;S.menu=false;render()}
+const acct=()=>`<div style="display:flex;gap:14px;align-items:center">${bell()}${acct1()}</div>`;
+const hdr=(h,extra)=>`<div class="top"><h2>${h}</h2><span class="sp"></span>${extra||''}${acct()}</div>`;
+function loginView(){return `<div class="panel"><h3>📦 TMS · вход в систему</h3><p class="note">Платформа управления перевозками. Каждая компания работает со своими данными и настройками.</p>
+ <label>Электронная почта</label><input placeholder="name@company.by" disabled><label>Пароль</label><input type="password" placeholder="••••••••" disabled>
+ <h6 style="margin:14px 0 6px;font-size:11px;color:var(--mut);text-transform:uppercase">Демо-аккаунты ${COMPANY}</h6>
+ ${Object.keys(ROLES).map(k=>`<div class="order" onclick="switchTo('${k}')"><div class="who" style="margin:0">${av(ROLES[k][0])}<span>${esc(ROLES[k][0])}<br><span class="m">${ROLES[k][1]}</span></span></div></div>`).join('')}</div>`}
+function viewModal(){return `<div class="modal" onclick="if(event.target===this)set('settings',false)"><div class="panel"><h3>Вид интерфейса</h3>
+ <label>Тема</label><select onchange="theme=this.value;render()"><option value="light" ${theme==='light'?'selected':''}>Светлая</option><option value="dark" ${theme==='dark'?'selected':''}>Тёмная</option></select>
+ <label>Экран водителя</label><select onchange="S.phone=this.value==='1';render()"><option value="0" ${S.phone?'':'selected'}>Обычный</option><option value="1" ${S.phone?'selected':''}>Как на телефоне</option></select>
+ <button class="btn pri big" onclick="set('settings',false)">Готово</button></div></div>`}
+function propModal(){const opts=Object.keys(CFG).filter(k=>CFG[k].on).flatMap(k=>sts(k).map(n=>`<option value="${k}|${esc(n)}">${CFG[k].label.replace(/^\S+ /,'')}: ${esc(n)}</option>`)).join('');
+ return `<div class="modal" onclick="if(event.target===this)set('prop',false)"><div class="panel"><h3>💡 Предложение по улучшению</h3>
+ <label>К какому статусу относится</label><select id="ps">${opts}</select><label>Что предлагаете</label><textarea id="pt" rows="4" placeholder="Опишите проблему и как её решить"></textarea>
+ <button class="btn pri big" onclick="propSave()">Отправить руководителю</button></div></div>`}
+function toastView(){const t=S.toast;return `<div class="toast ${t.kind}"><div><b>${t.kind==='bad'?'⛔ ':t.kind==='warn'?'⚠️ ':'✓ '}${esc(t.title)}</b>${esc(t.text)}</div><button class="btn sm" onclick="set('toast',null)">OK</button></div>`}
+
+/* ===== Диспетчер ===== */
+function board(){
+ const c=CFG[S.tab],list=trips.filter(t=>t.k===S.tab);
+ const run=trips.filter(t=>!isEnd(t)&&idx(t)>0).length,plan=trips.filter(t=>idx(t)===0).length,bl=trips.filter(t=>t.blocked).length,noD=trips.filter(t=>isAuto(t)&&t.driver==='—').length;
+ const body=S.view==='board'
+  ?`<div class="board">${c.st.map(s=>{const cs=list.filter(t=>t.st===s.n),n=cs.length,cls=s.wip?(n>s.wip?'over':n===s.wip?'full':''):'';
+    return `<div class="col ${cls}" ondragover="event.preventDefault()" ondrop="moveTo(event.dataTransfer.getData('id'),'${esc(s.n)}')"><h4><span>${esc(s.n)}</span><span class="cnt" title="${s.wip?'в работе / WIP-лимит':'лимит не задан'}">${s.wip?n+' / '+s.wip:n}</span></h4>${cs.map(card).join('')}</div>`}).join('')}</div>`
+  :`<table><tr><th>№</th><th>Маршрут</th><th>Груз</th><th>Статус</th><th>В статусе</th><th>Исполнитель</th></tr>${list.map(t=>`<tr class="r ${t.id===S.sel?'sel':''}" onclick="set('sel','${t.id}')"><td>${t.id}${t.blocked?' <span class="flag">🔒</span>':''}</td><td>${esc(t.from)} → ${esc(t.to)}</td><td>${esc(t.cargo)}</td><td><span class="chip acc">${esc(t.st)}</span></td><td>${inSt(t)}</td><td>${esc(isAuto(t)?t.driver:t.carrier)}</td></tr>`).join('')}</table>`;
+ const t=T(S.sel)&&T(S.sel).k===S.tab?T(S.sel):null;
+ return hdr('Перевозки',`<button class="tab ${S.view==='board'?'on':''}" onclick="set('view','board')">Доска</button><button class="tab ${S.view==='table'?'on':''}" onclick="set('view','table')">Таблица</button>`)+`
+ <div class="kpis"><div class="kpi"><span>В работе</span><b>${run}</b></div><div class="kpi"><span>Запланировано</span><b>${plan}</b></div><div class="kpi"><span>Без водителя (авто)</span><b style="color:${noD?'var(--warn)':'inherit'}">${noD}</b></div><div class="kpi"><span>Заблокировано отклонениями</span><b style="color:${bl?'var(--bad)':'inherit'}">${bl}</b></div></div>
+ <div class="tabs">${Object.keys(CFG).filter(k=>CFG[k].on).map(k=>`<button class="tab ${k===S.tab?'on':''}" onclick="S.sel=null;set('tab','${k}')">${CFG[k].label}</button>`).join('')}</div>
+ ${body}${t?`<div class="drawer">${detail(t)}</div>`:''}`}
+const card=t=>`<div class="card ${t.prio} ${t.id===S.sel?'sel':''} ${t.blocked?'lock':''}" draggable="true" ondragstart="event.dataTransfer.setData('id','${t.id}')" onclick="set('sel','${t.id}')"><div class="id"><span>${t.id}</span>${t.blocked?'<span class="flag" title="Заблокирована">🔒</span>':''}</div><div>${esc(t.from)} → ${esc(t.to)}</div><div class="m">${esc(t.cargo)}</div><div class="ft">${isAuto(t)?av(t.driver,'s'):'<span class="m">'+esc(t.carrier)+'</span>'}<span class="m" title="Время в текущем статусе">⏱ ${inSt(t)}</span></div></div>`;
+const routeBar=t=>{const p=Math.round(idx(t)/(CFG[t.k].st.length-1)*100);return `<div class="route"><span>${esc(t.from)}</span><div class="rt"><i style="width:${p}%"></i><b style="left:${p}%">${ICON[CFG[t.k].mode]}</b></div><span>${esc(t.to)}</span></div>`};
+function detail(t){
+ const c=CFG[t.k],end=isEnd(t),needDrv=isAuto(t)&&t.driver==='—',nx=sts(t.k)[idx(t)+1];
+ const need=c.rules.map(r=>r.doc).filter((d,i,a)=>a.indexOf(d)===i);
+ return `<div class="panel" style="border:0"><h3 style="display:flex;gap:8px;align-items:center">${t.id} ${t.blocked?'<span class="chip bad">🔒 заблокирована</span>':''}<span class="sp"></span><button class="btn sm" onclick="set('sel',null)">✕</button></h3>
+ <div class="m">${esc(t.client)} · ${esc(t.cargo)}</div>${routeBar(t)}
+ ${isAuto(t)?`<div class="who">${av(t.driver)}<span>${esc(t.driver)}<br><span class="m">${esc(t.veh)}</span></span></div>`:`<div class="who"><span class="m">Перевозчик:</span> ${esc(t.carrier)}</div>`}
+ <div>Статус: <span class="chip acc">${esc(t.st)}</span> <span class="m">· ⏱ ${inSt(t)} · срок ${t.due}</span></div>
+ ${needDrv?`<label>Назначить водителя и ТС</label><select id="as"><option value="">— выбрать —</option>${DRIVERS.map(d=>`<option value="${d[0]}" ${vst(d)?'disabled':''}>${d[0]} · ${d[1]}${vst(d)?' ('+vst(d)+')':''}</option>`).join('')}</select><button class="btn" style="margin-top:6px" onclick="assign('${t.id}')">Назначить</button>`:''}
+ <div style="margin-top:10px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn pri" ${end?'disabled':''} onclick="next('${t.id}')">${end?'Завершена':'→ '+esc(nx)}</button>${t.blocked?`<button class="btn okb" onclick="resolve('${t.id}')">Отклонение устранено</button>`:`<button class="btn bad" onclick="set('dev',S.dev==='${t.id}'?null:'${t.id}')">Отклонение…</button>`}</div>
+ ${S.dev===t.id?devForm(t):''}
+ <div style="margin-top:10px"><b style="font-size:12px">Документы</b>${(t.docs.length?t.docs:[]).map(d=>`<div class="doc"><span>📄 ${d}</span><span class="chip ok">прикреплён</span></div>`).join('')}${need.filter(d=>!t.docs.includes(d)).map(d=>`<div class="doc"><span class="m">📄 ${d}</span><button class="btn sm" onclick="attach('${t.id}','${d}')">Прикрепить</button></div>`).join('')}</div>
+ <ul class="log">${t.log.slice().reverse().map(l=>`<li><span>${l[0]}</span>${esc(l[1])}</li>`).join('')}</ul></div>`}
+const devForm=t=>`<div class="panel" style="margin-top:10px;background:var(--panel2)"><b>Отклонение по ${t.id}</b>
+ <label>Причина</label><select id="dr"><option>Поломка ТС</option><option>Пробка</option><option>Очередь на границе</option><option>Закрыта дорога</option><option>Ожидание документов</option></select>
+ ${isAuto(t)?`<label>Переназначить на (только свободные)</label><select id="dn"><option value="">— оставить как есть —</option>${DRIVERS.filter(d=>!vst(d)).map(d=>`<option value="${d[0]}">${d[0]} · ${d[1]}</option>`).join('')}</select>`:''}
+ <label>Новый плановый срок (если меняется)</label><input id="dd" type="date">
+ <button class="btn pri" style="margin-top:8px" onclick="devApply('${t.id}')">Зарегистрировать и уведомить менеджера</button></div>`;
+function resources(){
+ const tot=DRIVERS.length,free=DRIVERS.filter(d=>!vst(d)).length,maint=DRIVERS.filter(d=>d[2]==='maint').length;
+ return hdr('Ресурсы')+`<div class="kpis"><div class="kpi"><span>Свободно</span><b>${free} из ${tot}</b></div><div class="kpi"><span>Заняты</span><b>${tot-free-maint}</b></div><div class="kpi"><span>На обслуживании</span><b>${maint}</b></div><div class="kpi"><span>Внешних перевозчиков</span><b>${CARRIERS.length}</b></div></div>
+ <h3 style="margin:6px 0 8px;font-size:15px">Собственные ТС и водители</h3>
+ <table><tr><th>Водитель</th><th>ТС</th><th>Состояние</th><th>Текущая перевозка</th></tr>${DRIVERS.map(d=>{const t=trips.find(t=>t.driver===d[0]&&!isEnd(t));return `<tr><td><span style="display:inline-flex;gap:8px;align-items:center">${av(d[0],'s')}${esc(d[0])}</span></td><td>${d[1]}</td><td><span class="chip ${vst(d)?(d[2]==='maint'?'bad':'acc'):'ok'}">${vst(d)||'Свободен'}</span></td><td>${t?t.id+' · '+esc(t.from)+' → '+esc(t.to)+' · '+esc(t.st):'—'}</td></tr>`}).join('')}</table>
+ <h3 style="margin:16px 0 8px;font-size:15px">Внешние перевозчики</h3>
+ <table><tr><th>Перевозчик</th><th>Вид транспорта</th><th>Телефон</th><th>Перевозок в работе</th></tr>${CARRIERS.map(c=>`<tr><td>${c[0]}</td><td>${c[1]}</td><td>${c[2]}</td><td>${trips.filter(t=>t.carrier===c[0]&&!isEnd(t)).length}</td></tr>`).join('')}</table>`}
+
+/* ===== Менеджер ===== */
+const RCOL=[['new','Новая'],['info','Уточнение данных'],['terms','Условия согласованы'],['rej','Отклонена']];
+function reqBoard(){
+ const r=reqs.find(x=>x.id===S.rSel&&x.status!=='done');
+ return hdr('Заявки',`<button class="btn pri" onclick="S.errs=[];set('form',true)">+ Новая заявка</button>`)+`
+ <div class="wrap"><div class="board">${RCOL.map(([k,n])=>{const cs=reqs.filter(x=>x.status===k);return `<div class="col" style="min-width:190px;width:190px"><h4><span>${n}</span><span class="cnt">${cs.length}</span></h4>${cs.map(x=>`<div class="card ${x.id===S.rSel&&!S.form?'sel':''}" onclick="S.form=false;S.errs=[];set('rSel','${x.id}')"><div class="id"><span>${x.id}</span><span class="m">${x.time}</span></div><div>${esc(x.from)} → ${esc(x.to)}</div><div class="m">${esc(x.client)}</div><div class="m">${esc(x.cargo)}</div>${x.why?`<div class="m" style="margin-top:4px">⏸ ${esc(x.why)}</div>`:''}</div>`).join('')}</div>`}).join('')}</div>
+ <div>${S.form?reqForm():r?reqDetail(r):'<div class="panel m">Выберите заявку</div>'}</div></div>`}
+const E=n=>S.errs.includes(n)?'err':'';
+const reqForm=()=>`<form id="f" class="panel" onsubmit="event.preventDefault();saveReq()" novalidate><h3>Новая заявка</h3>
+ <div class="${E('client')}"><label>Клиент *</label><select name="client"><option value="">— выбрать из справочника —</option>${CLIENTS.map(c=>`<option>${esc(c[0])}</option>`).join('')}</select></div>
+ <label>Источник обращения</label><select name="src"><option>телефон</option><option>e-mail</option><option>сайт</option></select>
+ <div class="grid2" style="gap:8px"><div class="${E('from')}"><label>Откуда *</label><input name="from" placeholder="Гродно"></div><div class="${E('to')}"><label>Куда *</label><input name="to" placeholder="Варшава"></div></div>
+ <div class="${E('cargo')}"><label>Груз *</label><input name="cargo" placeholder="Что везём"></div>
+ <div class="grid2" style="gap:8px"><div><label>Вес, т</label><input name="w" type="number" min="0" step="0.1"></div><div class="${E('date')}"><label>Желаемая дата доставки *</label><input name="date" type="date"></div></div>
+ <label>Перевозка</label><select name="intl"><option value="0">Внутри страны</option><option value="1">Международная</option></select>
+ <label>Пожелание клиента по транспорту (необязательно)</label><select name="wish"><option value="">Не указано, решит компания</option><option value="auto">Авто</option><option value="rail">Ж/д</option><option value="air">Авиа</option><option value="sea">Море</option></select>
+ ${S.errs.length?'<p class="errt">Заполните обязательные поля, отмеченные красным.</p>':''}
+ <button class="btn pri big">Зарегистрировать заявку</button></form>`;
+function reqDetail(r){
+ const st={new:['Новая','acc'],info:['Уточнение данных','warn'],terms:['Условия согласованы','ok'],rej:['Отклонена','bad']}[r.status];
+ const wish={auto:'авто',rail:'ж/д',air:'авиа',sea:'море'}[r.wish]||'не указано';
+ const opts=Object.keys(CFG).filter(k=>CFG[k].on).map(k=>`<option value="${k}" ${r.k===k?'selected':''}>${CFG[k].label}</option>`).join('');
+ return `<div class="panel"><h3>${r.id} <span class="chip ${st[1]}">${st[0]}</span></h3>
+ <div class="doc"><span class="m">Клиент</span><span>${esc(r.client)}</span></div><div class="doc"><span class="m">Маршрут</span><span>${esc(r.from)} → ${esc(r.to)}</span></div><div class="doc"><span class="m">Груз</span><span>${esc(r.cargo)}</span></div><div class="doc"><span class="m">Желаемая дата</span><span>${r.date.split('-').reverse().join('.')}</span></div><div class="doc"><span class="m">Перевозка</span><span>${r.intl?'международная':'внутренняя'}</span></div><div class="doc"><span class="m">Пожелание по транспорту</span><span>${wish}</span></div><div class="doc"><span class="m">Источник</span><span>${r.src}</span></div>
+ ${r.why?`<p class="note" style="margin-top:8px">Причина: ${esc(r.why)}</p>`:''}
+ ${r.status==='new'||r.status==='info'?`<h4 style="margin:12px 0 0">Условия перевозки</h4>
+  <label>Вид транспорта *</label><select id="tk" class="${E('tk')}"><option value="">— выбрать —</option>${opts}</select>
+  <div class="grid2" style="gap:8px"><div><label>Плановый срок *</label><input id="td" type="date" class="${E('td')}" value="${r.date}"></div><div><label>Стоимость, BYN *</label><input id="tc" type="number" min="0" class="${E('tc')}"></div></div>
+  ${S.errs.length?'<p class="errt">Укажите вид транспорта, срок и стоимость.</p>':''}
+  <button class="btn pri big" onclick="setTerms('${r.id}')">✓ Условия согласованы</button>
+  <label style="margin-top:12px">Если заявку нельзя принять сейчас</label><select id="rw"><option>Нет точного веса груза</option><option>Нет свободных ТС на эти даты</option><option>Невозможный срок</option><option>Клиент не подтвердил условия</option></select><div style="display:flex;gap:6px;margin-top:6px"><button class="btn" onclick="reqInfo('${r.id}')">⏸ На уточнение</button><button class="btn bad" onclick="reqReject('${r.id}')">Отклонить</button></div>`:''}
+ ${r.status==='terms'?`<div class="doc"><span class="m">Вид транспорта</span><span>${CFG[r.k].label}</span></div><div class="doc"><span class="m">Плановый срок</span><span>${r.due.split('-').reverse().join('.')}</span></div><div class="doc"><span class="m">Стоимость</span><span>${r.cost} BYN</span></div><button class="btn pri big" onclick="makeOrder('${r.id}')">Сформировать заказ →</button>`:''}
+ </div>`}
+function orders(){
+ const L=trips.slice().sort((a,b)=>a.id<b.id?-1:1),t=T(S.oSel)||L[0];
+ return hdr('Заказы')+`<div class="grid2"><div>${L.map(o=>{const p=Math.round(idx(o)/(CFG[o.k].st.length-1)*100);return `<div class="order ${o.id===t.id?'sel':''}" onclick="set('oSel','${o.id}')"><div style="display:flex;justify-content:space-between;gap:8px"><b>${o.id} <span class="m" style="font-weight:400">${esc(o.client)}</span></b><span class="chip ${o.blocked?'bad':isEnd(o)?'ok':'acc'}">${o.blocked?'🔒 ':''}${esc(o.st)}</span></div><div>${ICON[CFG[o.k].mode]} ${esc(o.from)} → ${esc(o.to)} <span class="m">· срок ${o.due}</span></div><div class="bar"><i style="width:${p}%"></i></div></div>`}).join('')}</div>
+ <div class="panel"><h3>${t.id} <span class="chip ${t.blocked?'bad':'acc'}">${esc(t.st)}</span></h3><div class="m">${esc(t.client)} · ${esc(t.cargo)} · срок ${t.due}</div>${routeBar(t)}
+ <p class="note">Ход перевозки виден менеджеру в режиме просмотра, чтобы отвечать клиенту без звонка диспетчеру.</p>
+ ${sts(t.k).map((s,i)=>`<div class="step ${i<idx(t)?'done':i===idx(t)?'cur':''}"><span class="dot"></span>${esc(s)}</div>`).join('')}
+ <ul class="log">${t.log.slice().reverse().map(l=>`<li><span>${l[0]}</span>${esc(l[1])}</li>`).join('')}</ul></div></div>`}
+function clients(){return hdr('Клиенты')+`<p class="note">Клиенты не работают в системе: обращения принимает менеджер. Здесь хранятся их контакты и история заказов.</p><table><tr><th>Клиент</th><th>Контактное лицо</th><th>Телефон</th><th>Заказов в работе</th><th>Открытых заявок</th></tr>${CLIENTS.map(c=>`<tr><td>${c[0]}</td><td>${c[1]}</td><td>${c[2]}</td><td>${trips.filter(t=>t.client===c[0]&&!isEnd(t)).length}</td><td>${reqs.filter(r=>r.client===c[0]&&['new','info','terms'].includes(r.status)).length}</td></tr>`).join('')}</table>`}
+
+/* ===== Водитель ===== */
+function driver(){
+ const t=trips.find(t=>t.driver===ME.drv&&!isEnd(t));
+ const inner=!t?`<h3>Мои задания</h3><p class="m">Назначенных перевозок нет.</p>`:`
+  <div class="who">${av(ME.drv)}<span>Добрый день, ${ME.drv}<br><span class="m">Активных заданий: 1</span></span></div>
+  <div class="panel"><div style="display:flex;justify-content:space-between"><b>${t.id}</b><span class="chip ${t.prio==='high'?'bad':'acc'}">${t.prio==='high'?'Срочно':'В работе'}</span></div>
+  <div style="font-size:17px;margin:6px 0">${esc(t.from)} → ${esc(t.to)}</div><div class="m">${esc(t.cargo)} · ${esc(t.veh)} · срок ${t.due}</div>${routeBar(t)}
+  ${sts(t.k).map((s,n)=>`<div class="step ${n<idx(t)?'done':n===idx(t)?'cur':''}"><span class="dot"></span>${esc(s)}</div>`).join('')}
+  ${t.blocked?'<p class="flag">⚠ Задержка зарегистрирована, диспетчер уведомлён</p>':''}
+  <button class="btn pri big" ${t.blocked?'disabled':''} onclick="next('${t.id}','Водитель')">Подтвердить: ${esc(sts(t.k)[idx(t)+1])}</button>
+  ${t.blocked?'':`<button class="btn bad big" onclick="drvDelay('${t.id}')">Сообщить о задержке</button>`}</div>`;
+ return hdr('Мои задания')+`<div class="${S.phone?'phonewrap':''}"><div class="${S.phone?'phone':'flat'}">${inner}</div></div>`}
+
+/* ===== Администратор ===== */
+function settings(){
+ const c=CFG[S.stab];
+ return hdr('Настройки процесса')+`<p class="note">Настройки действуют только для ${COMPANY} и сразу применяются на досках перевозок.</p>
+ <div class="panel" style="margin-bottom:14px"><b>Виды транспорта компании</b><div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:8px">${[['auto_intl','Авто · международные'],['auto_dom','Авто · внутренние'],['rail','Ж/д'],['air','Авиа'],['sea','Море']].map(([k,n])=>`<label style="display:flex;gap:6px;align-items:center;margin:0;color:var(--tx);font-size:13px"><input type="checkbox" style="width:auto" ${CFG[k].on?'checked':''} onchange="modeToggle('${k}',this.checked)">${n}</label>`).join('')}</div></div>
+ <div class="tabs">${Object.keys(CFG).filter(k=>CFG[k].on).map(k=>`<button class="tab ${k===S.stab?'on':''}" onclick="set('stab','${k}')">${CFG[k].label}</button>`).join('')}</div>
+ <div class="grid2"><div class="panel"><b>Статусы (колонки доски)</b>
+  <div class="srow m" style="font-size:12px;border:0"><span>№</span><span>Название</span><span>WIP-лимит</span><span></span></div>
+  ${c.st.map((s,i)=>`<div class="srow"><span class="n">${i+1}</span><input value="${esc(s.n)}" onchange="stEdit(${i},'n',this.value)"><input type="number" min="1" placeholder="нет" value="${s.wip??''}" onchange="stEdit(${i},'wip',this.value)"><span style="display:flex;gap:4px"><button class="btn sm" onclick="stMove(${i},-1)">↑</button><button class="btn sm" onclick="stMove(${i},1)">↓</button><button class="btn sm bad" onclick="stDel(${i})">✕</button></span></div>`).join('')}
+  <div style="display:flex;gap:6px;margin-top:10px"><input id="ns" placeholder="Новый статус"><button class="btn" onclick="stAdd()">Добавить</button></div></div>
+ <div class="panel"><b>Правила перехода</b><p class="note" style="margin-top:4px">Перевод в статус запрещается, пока не прикреплён документ.</p>
+  ${c.rules.length?c.rules.map((r,i)=>`<div class="doc"><span>В «${esc(r.to)}» — только с документом <b>${r.doc}</b></span><button class="btn sm bad" onclick="ruleDel(${i})">✕</button></div>`).join(''):'<p class="m">Правил нет</p>'}
+  <div style="display:flex;gap:6px;margin-top:10px"><select id="rt">${c.st.map(s=>`<option>${esc(s.n)}</option>`).join('')}</select><select id="rd" style="width:110px">${DOCS.map(d=>`<option>${d}</option>`).join('')}</select><button class="btn" onclick="ruleAdd()">Добавить</button></div></div></div>`}
+function staff(){return hdr('Сотрудники и роли',`<button class="btn pri">+ Сотрудник</button>`)+`<p class="note">Одному сотруднику можно назначить несколько ролей — например, в небольшой компании менеджер и диспетчер часто один человек.</p>
+ <table><tr><th>Сотрудник</th><th>Роли</th><th>Статус</th></tr>${STAFF.map(([n,r])=>`<tr><td><span style="display:inline-flex;gap:8px;align-items:center">${av(n,'s')}${n}</span></td><td>${r.map(x=>`<span class="chip acc" style="margin-right:4px">${x}</span>`).join('')}</td><td><span class="chip ok">активен</span></td></tr>`).join('')}</table>`}
+
+/* ===== Руководитель ===== */
+function analytics(){
+ const mx=Math.max(...Object.values(DEMO_AVG)),dmx=Math.max(...DEMO_DEV.map(d=>d[1]));
+ const wipEv=trips.reduce((a,t)=>a+t.log.filter(l=>l[1].startsWith('WIP')).length,0);
+ return hdr('Аналитика')+`<p class="note">Показатели рассчитываются по истории событий перевозок. В прототипе за период показаны демонстрационные данные.</p>
+ <div class="kpis"><div class="kpi"><span>Перевозок в работе</span><b>${trips.filter(t=>!isEnd(t)).length}</b></div><div class="kpi"><span>Заблокировано сейчас</span><b>${trips.filter(t=>t.blocked).length}</b></div><div class="kpi"><span>Превышений WIP (сегодня)</span><b>${wipEv}</b></div><div class="kpi"><span>Новых предложений</span><b>${props.filter(p=>p.state==='new').length}</b></div></div>
+ <div class="grid2"><div class="panel"><b>Среднее время в статусе, ч — Авто · международные</b><p class="note">демо-данные за период</p>
+  ${Object.entries(DEMO_AVG).map(([n,v])=>`<div style="display:grid;grid-template-columns:140px 1fr 40px;gap:8px;align-items:center;margin:6px 0;font-size:13px"><span>${n}</span><div class="hbar ${v===mx||v>=9?'bad':''}" style="width:${v/mx*100}%"></div><span class="m">${v}</span></div>`).join('')}
+  <p class="note" style="margin-top:10px">Самые долгие статусы выделены: здесь стоит искать узкие места.</p></div>
+ <div class="panel"><b>Отклонения по причинам</b><p class="note">демо-данные за период</p>
+  ${DEMO_DEV.map(([n,v])=>`<div style="display:grid;grid-template-columns:160px 1fr 30px;gap:8px;align-items:center;margin:6px 0;font-size:13px"><span>${n}</span><div class="hbar" style="width:${v/dmx*100}%"></div><span class="m">${v}</span></div>`).join('')}</div></div>`}
+function proposals(){const lab={new:['На рассмотрении','acc'],acc:['Принято','ok'],rej:['Отклонено','bad']};
+ return hdr('Предложения по улучшению',`<button class="btn pri" onclick="set('prop',true)">+ Предложение</button>`)+`<p class="note">Сотрудники предлагают изменения процесса. Принятое предложение администратор вносит в «Настройки процесса».</p>
+ ${props.map(p=>`<div class="order" style="cursor:default"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(p.author)}</b><span class="chip ${lab[p.state][1]}">${lab[p.state][0]}</span></div>
+ <div class="m" style="margin:2px 0 6px">${CFG[p.k].label.replace(/^\S+ /,'')} · статус «${esc(p.st)}» · ${p.time}</div><div>${esc(p.text)}</div>
+ ${p.decision?`<p class="note" style="margin:6px 0 0">Решение: ${esc(p.decision)}</p>`:''}
+ ${p.state==='new'?`<div style="display:flex;gap:6px;margin-top:8px"><button class="btn okb" onclick="propDecide(${p.id},true)">Принять</button><button class="btn bad" onclick="propDecide(${p.id},false)">Отклонить</button></div>`:''}</div>`).join('')}`}
+
+/* ===== Отрисовка ===== */
+function page(){const s=S.sec;
+ if(S.role==='disp')return s==='res'?resources():board();
+ if(S.role==='mgr')return s==='orders'?orders():s==='clients'?clients():reqBoard();
+ if(S.role==='drv')return driver();
+ if(S.role==='admin')return s==='staff'?staff():settings();
+ return s==='imp'?proposals():analytics()}
+function render(){
+ document.documentElement.dataset.theme=theme;
+ document.getElementById('shell').hidden=S.login;
+ const lg=document.getElementById('login');lg.hidden=!S.login;
+ if(S.login)lg.innerHTML=loginView();
+ else{document.getElementById('side').innerHTML=side();document.getElementById('app').innerHTML=page()}
+ const m=document.getElementById('modal');m.hidden=!(S.settings||S.prop);m.innerHTML=S.settings?viewModal():S.prop?propModal():'';
+ const ts=document.getElementById('toast');ts.hidden=!S.toast;ts.innerHTML=S.toast?toastView():'';
+}
+document.addEventListener('click',e=>{if((S.menu||S.bell)&&!e.target.closest('.menu,.avbtn')){if(S.bell)markRead();S.menu=false;S.bell=false;render()}});
+setInterval(()=>{if(!S.form&&!S.prop&&!document.activeElement.matches('input,select,textarea'))render()},60000);
+render();
+</script>
+</body>
+</html>
